@@ -30,6 +30,7 @@ HOW_TO_BUILD = {
     "segments": "python -m src.models.customer_segmentation",
     "anomaly": "python -m src.models.anomaly_detection",
     "report": "python -m src.models.evaluation_report",
+    "live": "python -m src.live.stream",
 }
 
 

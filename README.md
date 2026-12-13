@@ -3,7 +3,8 @@
 An end-to-end Python data science project on the **Online Retail** dataset (541,909 transactions of a UK
 wholesale gift retailer, Dec 2010 – Dec 2011). It cleans and analyses the data, tests what is statistically
 real, and trains, evaluates and serves four models. Results are available on the command line and in an
-interactive Streamlit dashboard.
+interactive Streamlit dashboard. A live layer replays real trading days as a transaction stream, scores
+every order as it arrives, and serves all models through a REST API with a prediction log.
 
 | Question | Approach | Result on unseen data |
 |---|---|---|
@@ -11,6 +12,7 @@ interactive Streamlit dashboard.
 | How many units will each product sell next week? | 4-week moving average (beat every ML model fairly) | WAPE 61.8%, product-level bias 19.5% |
 | Which customer groups exist? | K-Means on log-scaled RFM, k = 4 | Silhouette 0.335 (rule-based RFM: 0.141), stability ARI 0.92 |
 | Which order lines are keying errors? | Line-level rule, top 1% alert queue | Catches 25% of known errors at 24× the random rate |
+| What will today's total be, mid-day? | Live intraday nowcast (forecast + sales so far) | 24% lower error than the forecast at 14:00, 47% at 16:00 |
 
 ---
 
@@ -48,6 +50,8 @@ python main.py test            # run the test suite
 | `python main.py segment --customer 12347` | A customer's segment and the recommended action |
 | `python main.py segment --recency 10 --frequency 8 --monetary 2500` | Segment for a what-if profile |
 | `python main.py check-line --code 85123A --quantity 5000 --price 2.55` | Is this order line suspicious, and why? |
+| `python main.py stream --day 2011-12-08` | Replay a trading day as a live stream, scored as it arrives |
+| `python main.py api` | Start the REST API; interactive docs at http://127.0.0.1:8000/docs |
 | `python main.py evaluate` | Regenerate the consolidated evaluation report |
 
 Add `--save` to a forecast command to write a CSV to `reports/predictions/`.
@@ -57,7 +61,7 @@ or `python notebooks/04_eda.py`.
 
 ## 3. Dashboard
 
-`python main.py dashboard` (or `streamlit run dashboard/app.py`) opens eight pages:
+`python main.py dashboard` (or `streamlit run dashboard/app.py`) opens eleven pages:
 
 | Page | Contents |
 |---|---|
@@ -69,6 +73,9 @@ or `python notebooks/04_eda.py`.
 | Customer Segmentation | Segments, profiles and actions, customer lookup, what-if, downloadable win-back list |
 | Anomaly Detection | Line checker, review queue (CSV), confusion matrix, precision–recall |
 | Model Performance | Evaluation of every model and the cross-task overview |
+| **Live Transaction Monitor** | Replay a test-period day live: KPIs, sales vs expected path, nowcast, order feed, alerts |
+| **Prediction Center** | Ask any model for a prediction; editable batches, CSV upload and download |
+| **Prediction Monitoring** | API status, predictions per model and channel, latency, latest requests |
 
 Date and country filters in the sidebar apply to the analysis pages. The dashboard uses a dark theme
 (`.streamlit/config.toml`); set `base = "light"` there to switch.
@@ -83,7 +90,10 @@ src/data_processing/      cleaning.py (Module 3), features.py (Module 6)
 src/analysis/             eda.py (Module 4), statistical_tests.py (Module 5)
 src/models/               sales_forecasting, demand_forecasting, customer_segmentation, anomaly_detection (7A-D),
                           evaluation.py + evaluation_report.py (Module 8), predict.py (Module 9), estimators.py
+src/live/                 prediction_log.py (10A), service.py (10B), stream.py (10C: replay + nowcast)
+src/api/                  app.py (Module 11: FastAPI REST API)
 src/utils/                paths.py, plotting.py
+docs/                     Semester_Project_Report.md
 artifacts/models/         saved models (joblib)
 artifacts/preprocessors/  saved preprocessing (RFM transform)
 dashboard/                app.py, pages/, components/
@@ -161,6 +171,22 @@ command line and the dashboard always agree.
 - **Segments:** customer lookup and what-if profiles.
 - **Anomalies:** line scoring with plain-language reasons.
 
+### Live prediction system (Modules 10–11)
+- **Prediction service and log (10A–B).** Every prediction from the API, dashboard, CLI or stream goes
+  through `src/live/service.py`, which times it and writes it to SQLite (`data/predictions.db`; set
+  `FT_PREDICTION_DB` to change it).
+- **Live stream (10C).** `TransactionReplay` releases a real test-period day's order lines in time order.
+  `LiveMonitor` scores each batch with the anomaly detector, tags orders with the buyer's segment, and
+  updates an **intraday nowcast**: `sales so far + (1 − share of the day done) × day-ahead forecast`.
+  The intraday profile is learned only from earlier days. Over 48 test days the nowcast's MAE is
+  £10,680 at 12:00, £9,354 at 14:00 and £6,433 at 16:00, against £12,230 for the forecast alone
+  (`python -m src.live.stream`).
+- **REST API (11).** FastAPI with Pydantic validation: `/predict/sales`, `/predict/demand`,
+  `/predict/segment[/{id}]`, `/predict/anomaly`, `/predictions/recent`, `/predictions/stats`, `/health`
+  and `/models`. Set `FT_API_KEY` to require an `X-API-Key` header.
+
+The full write-up is in [docs/Semester_Project_Report.md](docs/Semester_Project_Report.md).
+
 ## 6. Testing
 
 ```powershell
@@ -173,7 +199,9 @@ The suite covers:
 - **leakage tests** for the feature tables;
 - each model's selection logic, with end-to-end runs on synthetic data;
 - the prediction system against the saved models;
-- smoke tests that run every dashboard page headlessly.
+- the live stream, nowcast and prediction log;
+- the REST API (validation, errors, API key, predictions);
+- smoke tests that run every dashboard page headlessly, plus interaction tests for the live pages.
 
 Tests that need pipeline outputs are skipped automatically until `python main.py pipeline` has run.
 

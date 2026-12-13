@@ -67,7 +67,7 @@ def test_pipeline_steps_are_ordered():
     sys.path.insert(0, str(ROOT))
     import main
 
-    assert main.STEP_ORDER == ["quality", "clean", "features", "eda", "stats", "models", "report"]
+    assert main.STEP_ORDER == ["quality", "clean", "features", "eda", "stats", "models", "report", "live"]
     for _, args, _ in main.PIPELINE:
         target = args[-1]
         assert (ROOT / target).exists() if target.endswith(".py") else \

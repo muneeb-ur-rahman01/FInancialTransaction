@@ -1,0 +1,152 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#fff}</style></head><body><svg xmlns="http://www.w3.org/2000/svg" width="1900" height="830" viewBox="0 0 1900 830" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+<rect width="1900" height="830" fill="#ffffff"/>
+<text x="40" y="42.0" font-size="24" font-weight="bold" fill="#000" text-anchor="start" dominant-baseline="middle">Financial Transaction Analysis &amp; Live Prediction System – Architecture</text>
+<text x="40" y="72.0" font-size="15" font-weight="normal" fill="#555" text-anchor="start" dominant-baseline="middle">Raw transactions → cleaning &amp; features → 4 ML models → logged prediction service → live stream, REST API, CLI &amp; dashboard</text>
+<rect x="40" y="120" width="200" height="440" rx="4" fill="#fbfbfb" stroke="#999" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="52" y="140.0" font-size="15" font-weight="bold" fill="#333" text-anchor="start" dominant-baseline="middle">Data Source</text>
+<path d="M65.0,262 v110 a75.0,12 0 0 0 150,0 v-110" fill="#f5f5f5" stroke="#666666" stroke-width="1.5"/>
+<ellipse cx="140" cy="262" rx="75.0" ry="12" fill="#f5f5f5" stroke="#666666" stroke-width="1.5"/>
+<text x="140" y="303.5" font-size="15" font-weight="normal" fill="#000" text-anchor="middle" dominant-baseline="middle">Online_Retail.xlsx</text>
+<text x="140" y="323.0" font-size="12.5" font-weight="normal" fill="#555" text-anchor="middle" dominant-baseline="middle">541,909 rows</text>
+<text x="140" y="342.5" font-size="12.5" font-weight="normal" fill="#555" text-anchor="middle" dominant-baseline="middle">Dec 2010 – Dec 2011</text>
+<rect x="280" y="120" width="240" height="440" rx="4" fill="#fbfbfb" stroke="#999" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="292" y="140.0" font-size="15" font-weight="bold" fill="#333" text-anchor="start" dominant-baseline="middle">Data Processing</text>
+<rect x="310" y="165" width="180" height="75" rx="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="400.0" y="192.75" font-size="15" font-weight="normal" fill="#000" text-anchor="middle" dominant-baseline="middle">Data Quality Check</text>
+<text x="400.0" y="212.25" font-size="12.5" font-weight="normal" fill="#555" text-anchor="middle" dominant-baseline="middle">missing IDs, duplicates</text>
+<rect x="310" y="290" width="180" height="75" rx="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="400.0" y="317.75" font-size="15" font-weight="normal" fill="#000" text-anchor="middle" dominant-baseline="middle">Data Cleaning</text>
+<text x="400.0" y="337.25" font-size="12.5" font-weight="normal" fill="#555" text-anchor="middle" dominant-baseline="middle">label rows, no deletion</text>
+<rect x="310" y="415" width="180" height="75" rx="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="400.0" y="442.75" font-size="15" font-weight="normal" fill="#000" text-anchor="middle" dominant-baseline="middle">Feature Engineering</text>
+<text x="400.0" y="462.25" font-size="12.5" font-weight="normal" fill="#555" text-anchor="middle" dominant-baseline="middle">4 feature tables</text>
+<path d="M400,240 L400,288" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M400,365 L400,413" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M215,310 L260,310 L260,202 L308,202" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M565.0,292 v95 a75.0,12 0 0 0 150,0 v-95" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<ellipse cx="640" cy="292" rx="75.0" ry="12" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<text x="640" y="335.75" font-size="15" font-weight="normal" fill="#000" text-anchor="middle" dominant-baseline="middle">Processed Data</text>
+<text x="640" y="355.25" font-size="12.5" font-weight="normal" fill="#555" text-anchor="middle" dominant-baseline="middle">Parquet files</text>
+<path d="M490,452 L540,452 L540,340 L563,340" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="760" y="120" width="290" height="440" rx="4" fill="#fbfbfb" stroke="#999" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="772" y="140.0" font-size="15" font-weight="bold" fill="#333" text-anchor="start" dominant-baseline="middle">Machine Learning Models</text>
+<rect x="790" y="155" width="230" height="85" rx="8" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="905.0" y="178.0" font-size="15" font-weight="bold" fill="#000" text-anchor="middle" dominant-baseline="middle">Sales Forecasting</text>
+<text x="905.0" y="197.5" font-size="13.5" font-weight="normal" fill="#000" text-anchor="middle" dominant-baseline="middle">Random Forest</text>
+<text x="905.0" y="217.0" font-size="12.5" font-weight="normal" fill="#555" text-anchor="middle" dominant-baseline="middle">MAE £12.2K / day</text>
+<rect x="790" y="255" width="230" height="85" rx="8" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="905.0" y="278.0" font-size="15" font-weight="bold" fill="#000" text-anchor="middle" dominant-baseline="middle">Demand Forecasting</text>
+<text x="905.0" y="297.5" font-size="13.5" font-weight="normal" fill="#000" text-anchor="middle" dominant-baseline="middle">4-Week Moving Average</text>
+<text x="905.0" y="317.0" font-size="12.5" font-weight="normal" fill="#555" text-anchor="middle" dominant-baseline="middle">WAPE 61.8%</text>
+<rect x="790" y="355" width="230" height="85" rx="8" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="905.0" y="378.0" font-size="15" font-weight="bold" fill="#000" text-anchor="middle" dominant-baseline="middle">Customer Segmentation</text>
+<text x="905.0" y="397.5" font-size="13.5" font-weight="normal" fill="#000" text-anchor="middle" dominant-baseline="middle">K-Means on RFM (k = 4)</text>
+<text x="905.0" y="417.0" font-size="12.5" font-weight="normal" fill="#555" text-anchor="middle" dominant-baseline="middle">Silhouette 0.335</text>
+<rect x="790" y="455" width="230" height="85" rx="8" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="905.0" y="478.0" font-size="15" font-weight="bold" fill="#000" text-anchor="middle" dominant-baseline="middle">Anomaly Detection</text>
+<text x="905.0" y="497.5" font-size="13.5" font-weight="normal" fill="#000" text-anchor="middle" dominant-baseline="middle">Rule-based line scoring</text>
+<text x="905.0" y="517.0" font-size="12.5" font-weight="normal" fill="#555" text-anchor="middle" dominant-baseline="middle">24× random hit rate</text>
+<path d="M715,330 L745,330" fill="none" stroke="#333" stroke-width="1.5"/>
+<path d="M745,197 L745,497" stroke="#333" stroke-width="1.5"/>
+<path d="M745,197 L788,197" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M745,297 L788,297" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M745,397 L788,397" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M745,497 L788,497" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M1020,197 L1055,197" fill="none" stroke="#333" stroke-width="1.5"/>
+<path d="M1020,297 L1055,297" fill="none" stroke="#333" stroke-width="1.5"/>
+<path d="M1020,397 L1055,397" fill="none" stroke="#333" stroke-width="1.5"/>
+<path d="M1020,497 L1055,497" fill="none" stroke="#333" stroke-width="1.5"/>
+<path d="M1055,197 L1055,497" stroke="#333" stroke-width="1.5"/>
+<path d="M1055,300 L1088,300" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="1090" y="262" width="170" height="76" rx="8" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.5"/>
+<text x="1175.0" y="290.25" font-size="15" font-weight="normal" fill="#000" text-anchor="middle" dominant-baseline="middle">Model Evaluation</text>
+<text x="1175.0" y="309.75" font-size="12.5" font-weight="normal" fill="#555" text-anchor="middle" dominant-baseline="middle">time split, CV, baselines</text>
+<path d="M1175,338 L1175,398" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M1105.0,412 v80 a70.0,12 0 0 0 140,0 v-80" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<ellipse cx="1175" cy="412" rx="70.0" ry="12" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<text x="1175" y="448.25" font-size="15" font-weight="normal" fill="#000" text-anchor="middle" dominant-baseline="middle">Saved Models</text>
+<text x="1175" y="467.75" font-size="12.5" font-weight="normal" fill="#555" text-anchor="middle" dominant-baseline="middle">joblib</text>
+<rect x="1290" y="120" width="230" height="440" rx="4" fill="#fbfbfb" stroke="#999" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="1302" y="140.0" font-size="15" font-weight="bold" fill="#333" text-anchor="start" dominant-baseline="middle">Live Prediction Layer</text>
+<rect x="1315" y="155" width="180" height="70" rx="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+<text x="1405.0" y="180.25" font-size="15" font-weight="normal" fill="#000" text-anchor="middle" dominant-baseline="middle">Live Stream</text>
+<text x="1405.0" y="199.75" font-size="12.5" font-weight="normal" fill="#555" text-anchor="middle" dominant-baseline="middle">replay + nowcast</text>
+<rect x="1315" y="285" width="180" height="76" rx="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="1405.0" y="313.25" font-size="15" font-weight="normal" fill="#000" text-anchor="middle" dominant-baseline="middle">Prediction Service</text>
+<text x="1405.0" y="332.75" font-size="12.5" font-weight="normal" fill="#555" text-anchor="middle" dominant-baseline="middle">service.py + logging</text>
+<path d="M1335.0,432 v80 a70.0,12 0 0 0 140,0 v-80" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<ellipse cx="1405" cy="432" rx="70.0" ry="12" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<text x="1405" y="468.25" font-size="15" font-weight="normal" fill="#000" text-anchor="middle" dominant-baseline="middle">Prediction Log</text>
+<text x="1405" y="487.75" font-size="12.5" font-weight="normal" fill="#555" text-anchor="middle" dominant-baseline="middle">SQLite</text>
+<path d="M1405,225 L1405,283" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="1387.0" y="244" width="36.0" height="20" fill="#fff"/>
+<text x="1405" y="254.0" font-size="12.5" font-weight="normal" fill="#555" text-anchor="middle" dominant-baseline="middle">score</text>
+<path d="M1405,361 L1405,418" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="1394.2" y="380" width="21.6" height="20" fill="#fff"/>
+<text x="1405" y="390.0" font-size="12.5" font-weight="normal" fill="#555" text-anchor="middle" dominant-baseline="middle">log</text>
+<path d="M1245,455 L1275,455 L1275,323 L1313,323" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="1260.6" y="380" width="28.8" height="20" fill="#fff"/>
+<text x="1275" y="390.0" font-size="12.5" font-weight="normal" fill="#555" text-anchor="middle" dominant-baseline="middle">load</text>
+<path d="M640,280 L640,104 L1278,104 L1278,190 L1313,190" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="891.6" y="94" width="136.8" height="20" fill="#fff"/>
+<text x="960" y="104.0" font-size="12.5" font-weight="normal" fill="#555" text-anchor="middle" dominant-baseline="middle">replay transactions</text>
+<rect x="1560" y="120" width="300" height="440" rx="4" fill="#fbfbfb" stroke="#999" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="1572" y="140.0" font-size="15" font-weight="bold" fill="#333" text-anchor="start" dominant-baseline="middle">User Interface</text>
+<rect x="1580" y="150" width="170" height="70" rx="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="1665.0" y="175.25" font-size="15" font-weight="normal" fill="#000" text-anchor="middle" dominant-baseline="middle">CLI</text>
+<text x="1665.0" y="194.75" font-size="12.5" font-weight="normal" fill="#555" text-anchor="middle" dominant-baseline="middle">main.py</text>
+<rect x="1580" y="270" width="170" height="70" rx="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="1665.0" y="295.25" font-size="15" font-weight="normal" fill="#000" text-anchor="middle" dominant-baseline="middle">REST API</text>
+<text x="1665.0" y="314.75" font-size="12.5" font-weight="normal" fill="#555" text-anchor="middle" dominant-baseline="middle">FastAPI + Swagger</text>
+<rect x="1580" y="390" width="170" height="70" rx="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="1665.0" y="415.25" font-size="15" font-weight="normal" fill="#000" text-anchor="middle" dominant-baseline="middle">Streamlit Dashboard</text>
+<text x="1665.0" y="434.75" font-size="12.5" font-weight="normal" fill="#555" text-anchor="middle" dominant-baseline="middle">11 pages, live monitor</text>
+<path d="M1540,185 L1540,425" stroke="#333" stroke-width="1.5"/>
+<path d="M1495,323 L1540,323" fill="none" stroke="#333" stroke-width="1.5"/>
+<path d="M1540,185 L1578,185" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M1540,305 L1578,305" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M1540,425 L1578,425" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<g stroke="#333" stroke-width="1.8" fill="none"><circle cx="1815" cy="272" r="11" fill="#fff"/><path d="M1815,283 v32 M1797,296 h36 M1815,315 l-14,22 M1815,315 l14,22"/></g>
+<text x="1815" y="352.0" font-size="13" font-weight="normal" fill="#000" text-anchor="middle" dominant-baseline="middle">User</text>
+<path d="M1785,185 L1785,425" stroke="#333" stroke-width="1.5"/>
+<path d="M1750,185 L1785,185" fill="none" stroke="#333" stroke-width="1.5"/>
+<path d="M1750,305 L1785,305" fill="none" stroke="#333" stroke-width="1.5"/>
+<path d="M1750,425 L1785,425" fill="none" stroke="#333" stroke-width="1.5"/>
+<path d="M1785,290 L1797,290" fill="none" stroke="#333" stroke-width="1.5"/>
+<rect x="280" y="610" width="520" height="150" rx="4" fill="#fbfbfb" stroke="#999" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="292" y="630.0" font-size="15" font-weight="bold" fill="#333" text-anchor="start" dominant-baseline="middle">Exploratory &amp; Statistical Analysis</text>
+<rect x="305" y="655" width="220" height="80" rx="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+<text x="415.0" y="685.25" font-size="15" font-weight="normal" fill="#000" text-anchor="middle" dominant-baseline="middle">EDA</text>
+<text x="415.0" y="704.75" font-size="12.5" font-weight="normal" fill="#555" text-anchor="middle" dominant-baseline="middle">trends, seasonality, Pareto</text>
+<rect x="555" y="655" width="220" height="80" rx="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+<text x="665.0" y="675.5" font-size="15" font-weight="normal" fill="#000" text-anchor="middle" dominant-baseline="middle">Statistical Tests</text>
+<text x="665.0" y="695.0" font-size="12.5" font-weight="normal" fill="#555" text-anchor="middle" dominant-baseline="middle">Mann-Whitney, Kruskal-Wallis,</text>
+<text x="665.0" y="714.5" font-size="12.5" font-weight="normal" fill="#555" text-anchor="middle" dominant-baseline="middle">Spearman, χ², ADF / KPSS</text>
+<path d="M640,397 L640,608" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M800,695 L858,695" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="860" y="660" width="180" height="70" rx="2" fill="#f5f5f5" stroke="#666666" stroke-width="1.5"/>
+<text x="950.0" y="685.25" font-size="15" font-weight="normal" fill="#000" text-anchor="middle" dominant-baseline="middle">Reports &amp; Figures</text>
+<text x="950.0" y="704.75" font-size="12.5" font-weight="normal" fill="#555" text-anchor="middle" dominant-baseline="middle">reports/</text>
+<path d="M640,580 L1665,580 L1665,462" fill="none" stroke="#333" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<rect x="1027.6" y="570" width="244.8" height="20" fill="#fff"/>
+<text x="1150" y="580.0" font-size="12.5" font-weight="normal" fill="#555" text-anchor="middle" dominant-baseline="middle">analysis pages read processed data</text>
+<rect x="1290" y="610" width="570" height="150" rx="4" fill="#fbfbfb" stroke="#999" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="1302" y="630.0" font-size="15" font-weight="bold" fill="#333" text-anchor="start" dominant-baseline="middle">Testing – pytest (139 tests)</text>
+<rect x="1310" y="660" width="96" height="60" rx="8" fill="#f5f5f5" stroke="#666666" stroke-width="1.5"/>
+<text x="1358.0" y="681.55" font-size="13" font-weight="normal" fill="#000" text-anchor="middle" dominant-baseline="middle">Unit</text>
+<text x="1358.0" y="698.4499999999999" font-size="13" font-weight="normal" fill="#000" text-anchor="middle" dominant-baseline="middle">tests</text>
+<rect x="1418" y="660" width="96" height="60" rx="8" fill="#f5f5f5" stroke="#666666" stroke-width="1.5"/>
+<text x="1466.0" y="681.55" font-size="13" font-weight="normal" fill="#000" text-anchor="middle" dominant-baseline="middle">Leakage</text>
+<text x="1466.0" y="698.4499999999999" font-size="13" font-weight="normal" fill="#000" text-anchor="middle" dominant-baseline="middle">tests</text>
+<rect x="1526" y="660" width="96" height="60" rx="8" fill="#f5f5f5" stroke="#666666" stroke-width="1.5"/>
+<text x="1574.0" y="681.55" font-size="13" font-weight="normal" fill="#000" text-anchor="middle" dominant-baseline="middle">Model</text>
+<text x="1574.0" y="698.4499999999999" font-size="13" font-weight="normal" fill="#000" text-anchor="middle" dominant-baseline="middle">E2E tests</text>
+<rect x="1634" y="660" width="96" height="60" rx="8" fill="#f5f5f5" stroke="#666666" stroke-width="1.5"/>
+<text x="1682.0" y="681.55" font-size="13" font-weight="normal" fill="#000" text-anchor="middle" dominant-baseline="middle">API</text>
+<text x="1682.0" y="698.4499999999999" font-size="13" font-weight="normal" fill="#000" text-anchor="middle" dominant-baseline="middle">tests</text>
+<rect x="1742" y="660" width="96" height="60" rx="8" fill="#f5f5f5" stroke="#666666" stroke-width="1.5"/>
+<text x="1790.0" y="681.55" font-size="13" font-weight="normal" fill="#000" text-anchor="middle" dominant-baseline="middle">Dashboard</text>
+<text x="1790.0" y="698.4499999999999" font-size="13" font-weight="normal" fill="#000" text-anchor="middle" dominant-baseline="middle">smoke</text>
+<text x="40" y="805.0" font-size="14" font-weight="normal" fill="#555" text-anchor="start" dominant-baseline="middle">Tech stack: Python · pandas · scikit-learn · XGBoost · statsmodels · SciPy · Streamlit · Plotly · FastAPI · Pydantic · SQLite · Parquet · pytest</text>
+</svg></body></html>

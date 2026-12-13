@@ -62,7 +62,10 @@ with st.expander("How to read this dashboard"):
         "- **Analysis pages** (Overview, Transaction Analysis, Financial Trends) follow the sidebar filters.\n"
         "- **Model pages** (Sales Forecasting, Product Demand, Model Performance) show how each model was "
         "evaluated on the final weeks of data it never saw during training.\n"
-        "- **Customer Segmentation** and **Anomaly Detection** show the features and known cases that exist "
-        "today; their machine-learning models arrive in Modules 7C and 7D.\n"
+        "- **Customer Segmentation** and **Anomaly Detection** show the segments, the review queue and how each "
+        "model was chosen.\n"
+        "- **Live Transaction Monitor** replays a real trading day as a live stream, scored by the models as "
+        "orders arrive. **Prediction Center** lets you ask any model for a prediction, and **Prediction "
+        "Monitoring** shows every prediction the system has served (dashboard, REST API, CLI and stream).\n"
         "- Hover any chart for exact values."
     )

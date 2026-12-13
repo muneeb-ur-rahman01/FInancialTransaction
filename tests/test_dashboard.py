@@ -49,3 +49,34 @@ def test_country_filter_changes_the_overview():
     at.sidebar.multiselect[0].set_value(["France"]).run()
     assert not at.exception
     assert at.metric[1].value != all_orders
+
+
+def _button(at, text):
+    return next(b for b in at.button if text in b.label)
+
+
+def test_live_monitor_steps_through_the_day_and_scores_orders():
+    from streamlit.testing.v1 import AppTest
+
+    at = AppTest.from_file(str(DASHBOARD / "pages/8_Live_Transaction_Monitor.py"), default_timeout=180).run()
+    assert at.metric[0].value == "£0"
+    for _ in range(6):                                   # 6 steps x 15 business minutes
+        _button(at, "Step").click().run()
+    assert not at.exception, [e.value for e in at.exception]
+    assert at.metric[0].value != "£0"                    # sales have arrived
+    assert len(at.dataframe) >= 1                        # live order feed
+
+
+def test_prediction_center_answers_and_logs():
+    from streamlit.testing.v1 import AppTest
+
+    from src.live import prediction_log
+
+    at = AppTest.from_file(str(DASHBOARD / "pages/9_Prediction_Center.py"), default_timeout=180).run()
+    _button(at, "Forecast sales").click().run()
+    _button(at, "Find segment").click().run()
+    _button(at, "Score order lines").click().run()
+    assert not at.exception, [e.value for e in at.exception]
+    logged = prediction_log.summary()
+    assert set(logged["model"]) == {"sales", "segment", "anomaly"}
+    assert set(logged["source"]) == {"dashboard"}

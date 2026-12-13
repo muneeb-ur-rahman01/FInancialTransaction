@@ -14,9 +14,15 @@ Run from the project root (with the virtual environment active):
   python main.py segment --recency 10 --frequency 8 --monetary 2500     what-if profile
   python main.py check-line --code 85123A --quantity 5000 --price 2.55  is this order line suspicious?
 
+  python main.py stream --day 2011-12-08      replay a trading day as a live stream, scored as it arrives
+  python main.py api                          start the REST API (Swagger docs at http://127.0.0.1:8000/docs)
+
   python main.py evaluate                     regenerate the consolidated evaluation report (Module 8)
   python main.py dashboard                    open the Streamlit dashboard
   python main.py test                         run the test suite
+
+Every prediction is written to the prediction log (data/predictions.db), see the dashboard's
+Prediction Monitoring page.
 
 Add --save to any forecast command to write a CSV to reports/predictions/.
 """
@@ -42,6 +48,7 @@ PIPELINE = [
     ("models", ["-m", "src.models.customer_segmentation"], "7C customer segments"),
     ("models", ["-m", "src.models.anomaly_detection"], "7D anomaly detector"),
     ("report", ["-m", "src.models.evaluation_report"], "Module 8 evaluation summary"),
+    ("live", ["-m", "src.live.stream"], "Module 10 live nowcast evaluation"),
 ]
 STEP_ORDER = list(dict.fromkeys(step for step, _, _ in PIPELINE))
 
@@ -72,9 +79,10 @@ def save(frame, name):
 
 
 def cmd_forecast_sales(a):
-    from src.models.predict import forecast_sales, load_bundle
+    from src.live import service
+    from src.models.predict import load_bundle
 
-    f = forecast_sales(a.days)
+    f = service.sales(a.days, source="cli")
     b = load_bundle("sales")
     print(f"Net product sales forecast - {b['model_family']} ({b['model_name']}), trained to {b['trained_on'][1]}")
     print(f"{'Date':<12}{'Day':<11}{'Forecast':>11}{'80% range':>24}")
@@ -89,9 +97,9 @@ def cmd_forecast_sales(a):
 def cmd_forecast_demand(a):
     import pandas as pd
 
-    from src.models.predict import forecast_demand
+    from src.live import service
 
-    f = forecast_demand(top=None if a.code else a.top, codes=a.code)
+    f = service.demand(top=None if a.code else a.top, codes=a.code, source="cli")
     print(f"Units forecast for the week of {pd.Timestamp(f['week'].iloc[0]):%d %b %Y} (mean of the last 4 weeks)\n")
     print(f[["StockCode", "product", "forecast", "last_week", "mean_last_4_weeks"]].to_string(index=False))
     if a.save:
@@ -99,17 +107,17 @@ def cmd_forecast_demand(a):
 
 
 def cmd_segment(a):
-    from src.models.predict import customer_segment, segment_for
+    from src.live import service
 
     if a.customer is not None:
-        s = customer_segment(a.customer)
+        s = service.customer_segment(a.customer, source="cli")
         print(f"Customer {s['customer_id']} ({s['country']}): {s['segment']}"
               f"{'  - LAPSING: on the win-back list' if s['lapsing'] else ''}")
         print(f"  last order {s['recency_days']} days ago, {s['orders']} orders, net spend £{s['net_spend']:,.0f}")
     else:
         if None in (a.recency, a.frequency, a.monetary):
             sys.exit("Give --customer ID, or all of --recency --frequency --monetary")
-        s = segment_for(a.recency, a.frequency, a.monetary)
+        s = service.profile_segment(a.recency, a.frequency, a.monetary, source="cli")
         print(f"Profile (recency {a.recency} days, {a.frequency} orders, £{a.monetary:,.0f}): {s['segment']}")
     print(f"  action: {s['action']}")
 
@@ -117,13 +125,48 @@ def cmd_segment(a):
 def cmd_check_line(a):
     import pandas as pd
 
-    from src.models.predict import score_lines
+    from src.live import service
 
-    r = score_lines(pd.DataFrame({"StockCode": [a.code], "Quantity": [a.quantity], "UnitPrice": [a.price],
-                                  "Country": [a.country]})).iloc[0]
+    r = service.anomaly(pd.DataFrame({"StockCode": [a.code], "Quantity": [a.quantity], "UnitPrice": [a.price],
+                                      "Country": [a.country]}), source="cli").iloc[0]
     print(f"{r['StockCode']}: {a.quantity:,} x £{a.price:,.2f} = £{a.quantity * a.price:,.2f}")
     print(f"  {'SUSPICIOUS - please check before confirming' if r['flagged'] else 'OK - no alert'}")
     print(f"  reason: {r['reason']}")
+
+
+def cmd_stream(a):
+    import time as clock
+
+    import pandas as pd
+
+    from src.live.stream import LiveMonitor, TransactionReplay, replay_days
+
+    days = replay_days()
+    day = pd.Timestamp(a.day) if a.day else days[0]
+    if day not in days:
+        sys.exit(f"Choose a test-period day between {days.min():%Y-%m-%d} and {days.max():%Y-%m-%d}")
+    replay, monitor = TransactionReplay(day), LiveMonitor.for_day(day)
+    print(f"Replaying {day:%A %d %b %Y}: {len(replay.lines):,} order lines, "
+          f"{a.minutes} business minutes per step. Day-ahead forecast: £{monitor.forecast:,.0f}\n")
+    while not replay.done:
+        batch = replay.advance(a.minutes)
+        alerts = monitor.process(batch, replay.clock)
+        s = monitor.snapshot(replay.clock)
+        print(f"{replay.clock:%H:%M}  +{len(batch):>4} lines   net £{s['net_sales']:>9,.0f}   "
+              f"orders {s['orders']:>4}   nowcast £{s['nowcast']:>9,.0f}   alerts {s['alerts']:>3}", flush=True)
+        for al in alerts:
+            print(f"        ALERT  invoice {al['invoice']}  {al['product'][:30]:<30} "
+                  f"{al['quantity']:,} x £{al['unit_price']:,.2f}  ->  {al['reason']}")
+        clock.sleep(a.delay)
+    print(f"\nDay complete. Actual net sales £{monitor.net_sales:,.0f} vs day-ahead forecast £{monitor.forecast:,.0f}; "
+          f"{len(monitor.alerts)} lines flagged.")
+
+
+def cmd_api(a):
+    import uvicorn
+
+    print(f"Prediction API on http://{a.host}:{a.port}  -  interactive docs: http://{a.host}:{a.port}/docs")
+    uvicorn.run("src.api.app:app", host=a.host, port=a.port, reload=a.reload)
 
 
 def main():
@@ -155,6 +198,16 @@ def main():
     p.add_argument("--price", type=float, required=True)
     p.add_argument("--country", default="United Kingdom")
 
+    p = sub.add_parser("stream", help="replay a test-period day as a live, scored transaction stream")
+    p.add_argument("--day", help="YYYY-MM-DD, a test-period trading day (default: the latest)")
+    p.add_argument("--minutes", type=int, default=30, help="business minutes per step")
+    p.add_argument("--delay", type=float, default=0.5, help="seconds to wait between steps")
+
+    p = sub.add_parser("api", help="start the REST API")
+    p.add_argument("--host", default="127.0.0.1")
+    p.add_argument("--port", type=int, default=8000)
+    p.add_argument("--reload", action="store_true", help="restart on code changes (development)")
+
     sub.add_parser("evaluate", help="regenerate the consolidated evaluation report")
     sub.add_parser("dashboard", help="open the Streamlit dashboard")
     sub.add_parser("test", help="run the test suite")
@@ -171,6 +224,10 @@ def main():
             cmd_segment(a)
         elif a.command == "check-line":
             cmd_check_line(a)
+        elif a.command == "stream":
+            cmd_stream(a)
+        elif a.command == "api":
+            cmd_api(a)
         elif a.command == "evaluate":
             from src.models.evaluation_report import main as report_main
 
